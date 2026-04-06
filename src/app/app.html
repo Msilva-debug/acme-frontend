@@ -1,0 +1,101 @@
+<div class="page">
+
+  <header class="header">
+    <div class="header-icon">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C12 2 8 5 8 9C8 11.5 9.5 13.5 12 14C14.5 13.5 16 11.5 16 9C16 5 12 2 12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M12 14C12 14 8 17 8 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M12 14C12 14 16 17 16 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M9.5 7.5H14.5M9 10H15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M9.5 16.5H14.5M9.5 19H14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Mutant Detector</h1>
+      <p class="header-sub">Análisis de secuencias de ADN nitrogenado</p>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="card-header">
+        <span class="dot dot-blue"></span>
+        <span class="card-title">Secuencia de ADN</span>
+      </div>
+
+      <p class="input-hint">Una fila por línea · Solo bases nitrogenadas: <span class="bases"><span class="a">A</span> <span class="t">T</span> <span class="c">C</span> <span class="g">G</span></span></p>
+
+      <textarea
+        class="dna-input"
+        [ngModel]="rawInput()"
+        (ngModelChange)="rawInput.set($event); analyzed.set(false); result.set(null)"
+        placeholder="ATGCGA&#10;CAGTGC&#10;TTATGT&#10;AGAAGG&#10;CCCCTA&#10;TCACTG"
+        rows="8"
+        spellcheck="false"
+      ></textarea>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <div class="actions">
+        <button class="btn primary" (click)="analyze()">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 3a6 6 0 100 12A6 6 0 009 3zM1 9a8 8 0 1114.32 4.906l3.387 3.387a1 1 0 01-1.414 1.414l-3.387-3.387A8 8 0 011 9z" clip-rule="evenodd"/></svg>
+          Analizar ADN
+        </button>
+        <button class="btn ghost" (click)="reset()">Limpiar</button>
+      </div>
+
+      <div class="examples">
+        <span class="examples-label">Cargar ejemplo:</span>
+        <button class="chip mutant-chip" (click)="loadExample(true)">Mutante</button>
+        <button class="chip human-chip" (click)="loadExample(false)">Humano</button>
+      </div>
+    </div>
+
+    <div class="card result-panel" [class.result-card]="analyzed()" [class.is-mutant]="analyzed() && result()" [class.is-human]="analyzed() && !result()">
+      @if (!analyzed()) {
+        <div class="idle">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C12 2 8 5 8 9C8 11.5 9.5 13.5 12 14C14.5 13.5 16 11.5 16 9C16 5 12 2 12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M12 14C12 14 8 17 8 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M12 14C12 14 16 17 16 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M9.5 7.5H14.5M9 10H15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M9.5 16.5H14.5M9.5 19H14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <p>Ingresa una secuencia y presiona <strong>Analizar ADN</strong></p>
+        </div>
+      } @else {
+
+        <div class="result-header">
+          <div class="result-badge" [class.mutant]="result()" [class.human]="!result()">
+            {{ result() ? 'MUTANTE' : 'NO MUTANTE' }}
+          </div>
+          <p class="result-desc">
+            {{ result()
+              ? 'Se detectaron múltiples secuencias de 4 bases iguales.'
+              : 'No se encontraron suficientes secuencias repetidas.' }}
+          </p>
+        </div>
+
+        <div class="grid-scroll">
+          <div class="dna-grid" [style.grid-template-columns]="'repeat(' + dnaRows().length + ', 1fr)'">
+            @for (row of dnaRows(); track $index; let r = $index) {
+              @for (col of row.split(''); track $index; let c = $index) {
+                <div class="cell" [class.highlighted]="isHighlighted(r, c)" [attr.data-base]="col">
+                  {{ col }}
+                </div>
+              }
+            }
+          </div>
+        </div>
+
+        @if (result()) {
+          <p class="grid-legend">Las celdas resaltadas forman las secuencias mutantes detectadas.</p>
+        }
+      }
+    </div>
+
+  </div>
+</div>
